@@ -2,7 +2,7 @@
 
 ## From tool-call probes to a self-documenting software lifecycle on local models
 
-*Draft v0.93 — 2026-07-06 (architecture, axioms, outlook + figures integrated). Fabio-Eric Rempel (ORCID 0009-0008-8447-6159).
+*Draft v0.94 — 2026-07-25 (theory imports: finished-vs-landed, S6 mechanism, axiom derivation, related work). Fabio-Eric Rempel (ORCID 0009-0008-8447-6159).
 Companion record: this repository. All claims cite committed artifacts;
 readers who trust nothing can re-run the verification records and read
 the pre-registrations in commit order.*
@@ -101,6 +101,15 @@ output). A completed project's handoff document embeds its gate
 checks verbatim in re-runnable form; the brownfield program's phase-0
 re-executes them — and was trusted only after a deliberately staled
 file was observed to turn it red (run 3, red-team protocol).
+
+**Two propositions, never one.** "The run completed" and "the action
+landed" are different claims, and any system that conflates them
+reports success on a failure. The distinction is not pedantry: an
+aborted run announces itself, while a completed-but-wrong run is
+silent and looks healthy. Every gate in this program exists to hold
+those two apart — which is also why F17 reaches past its own fix: an
+artifact that swallowed its own errors made a run *look* finished
+while starving the check that would have caught it.
 
 **Standing rules.** One repair per gate; a second red on the same gate
 stops the run. Waivers are forbidden in unattended execution. A trial
@@ -218,6 +227,12 @@ differ, and the differences are the doctrine.
 | S6 completion review | wrong-byte completion | falsified: reflection without an oracle cannot fix an error the model does not perceive |
 | S7 reasoning-salvage | reasoning-only turns | scoped negative: a turn the model considers finished cannot be reopened by reminder |
 
+The S6 row deserves its mechanism stated, because it reads like a
+disappointing outcome and is in fact a structural limit: reflection is
+not a checking mechanism, it is another generation with the same blind
+spots. Without an external oracle it is circular — the self-assessment
+inherits exactly the failure modes that produced the error.
+
 The S2 verdict carries an erratum worth reading in full (v3.2 findings):
 the mechanism was first declared useless, and an accidental two-variable
 campaign later revealed it had been quietly earning one task cell's passes outright (coder-14b's small_chain, 3/3, nudge-dependent). The general lesson survived both verdicts: **the
@@ -333,6 +348,15 @@ The framework is one implementation. What transfers is a small set of
 principles, each earned at least once in the record; a different stack
 adopting them should expect different numbers and the same shape.
 
+One structural note before the list: the first two axioms are not
+preferences. If a model is only capable where it can map the problem
+onto known structure, or test candidates against an external signal,
+then it *follows* that you seat it only there and supply everything
+else deterministically. "Shrink the surface" is a consequence of how
+the mechanism works, not a stylistic caution — and the mechanism
+knows no abstention: there is no hole labelled "I don't know", so
+where the channel underdetermines the answer, one is emitted anyway.
+
 1. **Shrink the task until the model fits it.** One task, minimal
    context, one or two tools, explicit completion. Capability is partly
    a property of task design: both genuine model boundaries in this
@@ -414,6 +438,38 @@ tasks, output-envelope scaling (F18′/F19), and per-(model × tool-
 surface) capability keys. The intended end state is mundane and, for
 that reason, valuable: pull a model, run the battery, and cast it into
 seats it has evidence for — with the casting file citing the rows.
+
+**Where this sits.** The findings above have independent counterparts,
+and naming them is part of not fooling yourself. The finished-vs-landed
+failure mode is characterised in *The Verification Horizon* (arXiv
+2606.26300), which argues that every verifier is only a proxy for
+intent and that optimisation widens the proxy–intent gap. The S6 result
+is this program's local instance of a measured verification gap (arXiv
+2602.18998): pass@K rises while self-selection lags, and substituting an
+external verifier does not rescue it — in that study GPT-5 underperformed
+the models' own self-judgment. Sharper still, the self-verification cliff
+(ICML 2026) finds the gap *widens* with generation ability, and that an
+external verifier helps only when it is at least as capable as the
+generator, while a weaker one makes selection worse than self-selection.
+That is a published prediction of this program's own verifier result:
+the instruct seat sits below the implementer in capability, and its
+artifact-protocol fidelity degraded accordingly — the effective-verifier
+condition, measured here before it was known to have a name. Read-back
+has a field name, agentic interactive verification (arXiv 2602.00575);
+landmarks are process reward models, with ProgRM (arXiv 2505.18121)
+deriving intermediate milestones automatically. And the decomposition
+bottleneck is measured too: RubricBench (arXiv 2603.01562) reports a
+persistent gap between self-generated and human-authored criteria that
+is immune to test-time scaling, while the method that closes it (arXiv
+2606.08077) does so by distilling human preference pairs into a reusable
+bank — the anchor stays human, merely amortised. Which is the FACT/PROSE
+split (§2, §7) arriving from the other direction: mechanise what can be
+derived, keep the human where judgment is load-bearing.
+
+The theoretical reading of these results — the signal hierarchy,
+the determinism partition, the search-versus-verification asymmetry —
+is developed separately in `docs/theory/verification-and-decomposition.md`,
+which cites this report as its evidence base.
 
 ---
 
