@@ -1,0 +1,88 @@
+"""Tests for scripts/render_paper.py — the standalone pandoc/xelatex paper build.
+
+Two levels: pure command-construction checks (always run, no Docker) that pin the
+plan's binding options, and one live build of the committed source (skipped when
+Docker is unreachable) that asserts a real PDF and a self-contained HTML.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+from pathlib import Path
+
+import pytest
+
+_REPO = Path(__file__).resolve().parents[2]
+_SPEC = importlib.util.spec_from_file_location(
+    "render_paper", _REPO / "scripts" / "render_paper.py"
+)
+rp = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(rp)
+
+
+def test_image_is_pinned_not_latest() -> None:
+    """The base image must be version-pinned (the daemon-drift lesson)."""
+    assert rp.IMAGE.startswith("pandoc/latex:")
+    tag = rp.IMAGE.split(":", 1)[1]
+    assert tag not in {"latest", ""} and "latest" not in tag
+
+
+def test_docker_cmd_mounts_repo_posix_and_sets_workdir() -> None:
+    cmd = rp._docker_cmd(["arc.md"])
+    assert cmd[:3] == ["docker", "run", "--rm"]
+    # volume source is the repo root in forward-slash form (Docker-on-Windows safe)
+    vol = cmd[cmd.index("-v") + 1]
+    assert vol == f"{_REPO.as_posix()}:/data"
+    assert "\\" not in vol.split(":/data")[0]
+    assert cmd[cmd.index("-w") + 1] == "/data/docs/arc"
+    assert rp.IMAGE in cmd
+
+
+def test_pdf_args_use_xelatex_lua_filter_and_no_section_numbering() -> None:
+    args = rp._pdf_args()
+    assert "--pdf-engine=xelatex" in args
+    assert "--standalone" in args and "--toc" in args
+    assert f"--lua-filter={rp.LUA_FILTER}" in args
+    # sections are hand-numbered in the source — auto-numbering would double them
+    assert "--number-sections" not in args
+    assert args[args.index("-o") + 1] == "build/arc.pdf"
+
+
+def test_html_args_are_self_contained_and_carry_no_pdf_only_flags() -> None:
+    args = rp._html_args()
+    assert "--standalone" in args and "--embed-resources" in args
+    # the svg->pdf rewrite and xelatex belong to the PDF path only
+    assert not any(a.startswith("--lua-filter") for a in args)
+    assert not any(a.startswith("--pdf-engine") for a in args)
+    assert args[args.index("-o") + 1] == "build/arc.html"
+
+
+def test_lua_filter_exists() -> None:
+    assert (rp.ARC_DIR / rp.LUA_FILTER).exists(), "svg-to-pdf.lua is missing"
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(
+    os.getenv("AGORA_E2E") != "1",
+    reason="AGORA_E2E=1 gates the live pandoc/xelatex build (needs Docker + the image)",
+)
+def test_live_build_produces_pdf_and_self_contained_html() -> None:
+    """Live check: build the committed arc.md and assert a real PDF plus a
+    self-contained HTML with the figures inlined. Skipped when Docker is down."""
+    if not rp.docker_available():
+        pytest.skip("Docker daemon unreachable")
+    rp.build(verbose=False)
+
+    pdf = rp.BUILD_DIR / "arc.pdf"
+    html = rp.BUILD_DIR / "arc.html"
+    assert pdf.exists() and html.exists()
+
+    pdf_bytes = pdf.read_bytes()
+    assert pdf_bytes[:5] == b"%PDF-", "PDF output is not a PDF"
+
+    html_text = html.read_text(encoding="utf-8", errors="replace")
+    # --embed-resources inlines the SVG figures as data: URIs, so no build-time
+    # relative path to ../architecture survives into the served file.
+    assert "data:image" in html_text, "figures were not embedded into the HTML"
+    assert "../architecture/" not in html_text, "HTML still references external figure paths"
