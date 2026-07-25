@@ -1,33 +1,6 @@
-# Measuring Without Fooling Yourself
-
-## From tool-call probes to a self-documenting software lifecycle on local models
-
-*Draft v0.94 — 2026-07-25 (theory imports: finished-vs-landed, S6 mechanism, axiom derivation, related work). Fabio-Eric Rempel (ORCID 0009-0008-8447-6159).
-Companion record: this repository. All claims cite committed artifacts;
-readers who trust nothing can re-run the verification records and read
-the pre-registrations in commit order.*
+*Companion record: this repository. All claims cite committed artifacts; readers who trust nothing can re-run the verification records and read the pre-registrations in commit order.*
 
 ---
-
-## Abstract
-
-Small, locally-hosted language models are widely believed to be
-unreliable tool users. This report documents a program that began as a wager against that belief — trade time for hardware, and outsource judgment into the framework (§0) —, then spent seven probe versions discovering that
-most of the unreliability lived in the measurement apparatus, the
-serving stack, and the task channel — and ended with a 9.6 GB model
-carrying a complete software lifecycle: greenfield build, machine-
-consumable handoff, brownfield extension navigated through its own
-handoff document, and re-handoff. Of twenty-five numbered findings in
-the integration program (plus the axis-1 and reliability findings that
-preceded them), all but two were defects of the framework, the
-specification, or the process. The two that remained were genuine,
-narrow model boundaries — and both were dismantled by task design
-rather than by larger models. The contribution is not the bot the
-program built; it is the method that made every failure attributable:
-pre-registration before execution, phase gates with re-runnable
-records, provenance as the only source of truth, and a standing rule
-set that decides — before results exist — what may be retried, what
-counts as falsified, and what may never be waived.
 
 ## 0. Origins: the question before the instrument
 

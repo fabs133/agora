@@ -1,0 +1,50 @@
+# Front matter for docs/arc/arc.md — read by pandoc via --metadata-file.
+#
+# Relocated here from arc.md's head per the Stage 3 front-matter ruling
+# (docs/design/paper-rendering.md): title, subtitle, author, ORCID, version and
+# date, and the abstract are metadata that happen to typeset as text. Keeping
+# them here — and NOT in arc.md — means pandoc renders one proper title block and
+# nothing is duplicated across two places that can drift (F26). The substantive
+# "Companion record …" sentence deliberately stays in arc.md's body as a
+# standfirst; it is a claim, not front matter (see the ruling).
+title: "Measuring Without Fooling Yourself"
+subtitle: "From tool-call probes to a self-documenting software lifecycle on local models"
+author: "Fabio-Eric Rempel (ORCID 0009-0008-8447-6159)"
+date: "Draft v0.94 — 2026-07-25"
+
+abstract: >-
+  Small, locally-hosted language models are widely believed to be unreliable
+  tool users. This report documents a program that began as a wager against
+  that belief — trade time for hardware, and outsource judgment into the
+  framework (§0) —, then spent seven probe versions discovering that most of
+  the unreliability lived in the measurement apparatus, the serving stack, and
+  the task channel — and ended with a 9.6 GB model carrying a complete software
+  lifecycle: greenfield build, machine-consumable handoff, brownfield extension
+  navigated through its own handoff document, and re-handoff. Of twenty-five
+  numbered findings in the integration program (plus the axis-1 and reliability
+  findings that preceded them), all but two were defects of the framework, the
+  specification, or the process. The two that remained were genuine, narrow
+  model boundaries — and both were dismantled by task design rather than by
+  larger models. The contribution is not the bot the program built; it is the
+  method that made every failure attributable: pre-registration before
+  execution, phase gates with re-runnable records, provenance as the only
+  source of truth, and a standing rule set that decides — before results
+  exist — what may be retried, what counts as falsified, and what may never
+  be waived.
+
+keywords:
+  - local language models
+  - tool use
+  - agentic software lifecycle
+  - verification
+  - pre-registration
+  - reproducibility
+
+# Body font, pinned for glyph coverage (Stage 4 gate): DejaVu Serif covers every
+# non-ASCII glyph the document uses, ‴ (U+2034) included. xelatex reads this.
+mainfont: "DejaVu Serif"
+
+# Companion record. Pandoc's default templates carry this in the metadata map
+# (and PDF/HTML document info) without a dedicated title-block slot; the
+# standfirst in arc.md points a reader here in prose.
+repo: "https://github.com/fabs133/agora"

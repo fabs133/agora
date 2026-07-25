@@ -44,6 +44,7 @@ def test_pdf_args_use_xelatex_lua_filter_and_no_section_numbering() -> None:
     assert "--pdf-engine=xelatex" in args
     assert "--standalone" in args and "--toc" in args
     assert f"--lua-filter={rp.LUA_FILTER}" in args
+    assert f"--metadata-file={rp.METADATA_FILE}" in args
     # sections are hand-numbered in the source — auto-numbering would double them
     assert "--number-sections" not in args
     assert args[args.index("-o") + 1] == "build/arc.pdf"
@@ -52,10 +53,38 @@ def test_pdf_args_use_xelatex_lua_filter_and_no_section_numbering() -> None:
 def test_html_args_are_self_contained_and_carry_no_pdf_only_flags() -> None:
     args = rp._html_args()
     assert "--standalone" in args and "--embed-resources" in args
+    assert f"--metadata-file={rp.METADATA_FILE}" in args
     # the svg->pdf rewrite and xelatex belong to the PDF path only
     assert not any(a.startswith("--lua-filter") for a in args)
     assert not any(a.startswith("--pdf-engine") for a in args)
     assert args[args.index("-o") + 1] == "build/arc.html"
+
+
+def test_metadata_yaml_holds_the_front_matter() -> None:
+    """The relocated front matter (Stage 3 ruling) lives in metadata.yaml,
+    single-sourced: title, subtitle, author+ORCID, date, abstract, keywords, the
+    mainfont glyph pin, and the repo URL."""
+    import yaml
+
+    meta = yaml.safe_load((rp.ARC_DIR / rp.METADATA_FILE).read_text(encoding="utf-8"))
+    for key in ("title", "subtitle", "author", "date", "abstract", "keywords", "mainfont", "repo"):
+        assert meta.get(key), f"metadata.yaml is missing {key!r}"
+    assert "0009-0008-8447-6159" in meta["author"], "author must carry the ORCID"
+    assert meta["mainfont"] == "DejaVu Serif"
+    assert meta["repo"].startswith("https://github.com/")
+
+
+def test_arc_front_matter_was_relocated_out_of_the_body() -> None:
+    """arc.md must NOT duplicate what metadata.yaml now owns: no H1 title, no
+    ``## Abstract`` heading. The standfirst claim stays exactly once, and the
+    blank line before ``---`` is preserved so it renders as a rule, not a setext
+    heading."""
+    text = (rp.ARC_DIR / "arc.md").read_text(encoding="utf-8")
+    assert "# Measuring Without Fooling Yourself" not in text
+    assert "## Abstract" not in text
+    assert text.count("Companion record: this repository") == 1
+    # standfirst paragraph, blank line, then the rule (not "<standfirst>\n---")
+    assert "in commit order.*\n\n---\n" in text
 
 
 def test_lua_filter_exists() -> None:

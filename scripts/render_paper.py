@@ -51,10 +51,10 @@ ARC_DIR = REPO_ROOT / "docs" / "arc"
 BUILD_DIR = ARC_DIR / "build"
 LUA_FILTER = "svg-to-pdf.lua"
 
-#: Body font, pinned for glyph coverage. NOTE: this moves into
-#: ``docs/arc/metadata.yaml`` in Stage 3 (single source of truth); until then it
-#: is passed as a pandoc variable so the PDF sets its glyphs correctly.
-MAINFONT = "DejaVu Serif"
+#: Front matter (title, subtitle, author, date, abstract, keywords, and the
+#: ``mainfont`` glyph pin) — single-sourced here so nothing drifts against the
+#: body. pandoc reads it via ``--metadata-file``.
+METADATA_FILE = "metadata.yaml"
 
 SERVE_HOST = "localhost"
 SERVE_PORT = 8090
@@ -93,14 +93,18 @@ def _docker_cmd(pandoc_args: list[str]) -> list[str]:
 def _pdf_args() -> list[str]:
     return [
         "arc.md", "-o", "build/arc.pdf",
+        f"--metadata-file={METADATA_FILE}",
         "--pdf-engine=xelatex", "--standalone", "--toc",
         f"--lua-filter={LUA_FILTER}",
-        "-V", f"mainfont={MAINFONT}",
     ]
 
 
 def _html_args() -> list[str]:
-    return ["arc.md", "-o", "build/arc.html", "--standalone", "--embed-resources"]
+    return [
+        "arc.md", "-o", "build/arc.html",
+        f"--metadata-file={METADATA_FILE}",
+        "--standalone", "--embed-resources",
+    ]
 
 
 class BuildError(RuntimeError):
