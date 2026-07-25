@@ -195,7 +195,7 @@ def test_bib_and_appendix_b_agree_both_directions() -> None:
     assert len(entries) == len(verified) == 8
     assert sum(1 for _, ep in entries if ep is None) == 1
     assert sum(1 for c, _ in verified if not _ARXIV.findall(c)) == 1
-    assert any(ep is None and "self_verification_cliff" in k for k, ep in entries)
+    assert any(ep is None and "cliff" in k for k, ep in entries)
     assert any(
         not _ARXIV.findall(c) and "self-verification cliff" in c.lower() for c, _ in verified
     )

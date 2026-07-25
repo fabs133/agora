@@ -414,27 +414,28 @@ seats it has evidence for — with the casting file citing the rows.
 
 **Where this sits.** The findings above have independent counterparts,
 and naming them is part of not fooling yourself. The finished-vs-landed
-failure mode is characterised in *The Verification Horizon* [@verification_horizon],
+failure mode is characterised in *The Verification Horizon* [@wang2026verification],
 which argues that every verifier is only a proxy for
 intent and that optimisation widens the proxy–intent gap. The S6 result
 is this program's local instance of a measured verification gap
-[@verification_gap]: pass@K rises while self-selection lags, and substituting an
+[@li2026benchmark]: pass@K rises while self-selection lags, and substituting an
 external verifier does not rescue it — in that study GPT-5 underperformed
 the models' own self-judgment. Sharper still, the self-verification cliff
-[@self_verification_cliff] finds the gap *widens* with generation ability, and that an
+— reported in a poster at the 3rd AI for Math Workshop at ICML 2026
+[@jain2026cliff] — finds the gap *widens* with generation ability, and that an
 external verifier helps only when it is at least as capable as the
 generator, while a weaker one makes selection worse than self-selection.
 That is a published prediction of this program's own verifier result:
 the instruct seat sits below the implementer in capability, and its
 artifact-protocol fidelity degraded accordingly — the effective-verifier
 condition, measured here before it was known to have a name. Read-back
-has a field name, agentic interactive verification [@vagen];
-landmarks are process reward models, with ProgRM [@progrm]
+has a field name, agentic interactive verification [@cui2026agentic];
+landmarks are process reward models, with ProgRM [@zhang2025progrm]
 deriving intermediate milestones automatically. And the decomposition
-bottleneck is measured too: RubricBench [@rubricbench] reports a
+bottleneck is measured too: RubricBench [@zhou-etal-2026-rubricbench] reports a
 persistent gap between self-generated and human-authored criteria that
 is immune to test-time scaling, while the method that closes it
-[@support_vector_rubrics] does so by distilling human preference pairs into a reusable
+[@sun2026support] does so by distilling human preference pairs into a reusable
 bank — the anchor stays human, merely amortised. Which is the FACT/PROSE
 split (§2, §7) arriving from the other direction: mechanise what can be
 derived, keep the human where judgment is load-bearing.
