@@ -1,29 +1,45 @@
 #!/usr/bin/env python
-"""Render every ``docs/architecture/*.puml`` to a sibling ``.svg`` via the local
-PlantUML server.
+"""Render every ``docs/architecture/*.puml`` to a sibling ``.svg`` AND ``.pdf``
+via the local PlantUML server.
 
 Standalone by design: stdlib only, no project imports, so it runs in a bare
 checkout with nothing installed. It PlantUML-text-encodes each source (raw
-DEFLATE + PlantUML's URL-safe base64 alphabet), GETs ``/svg/<encoded>`` from the
-server, and writes the returned SVG next to the source.
+DEFLATE + PlantUML's URL-safe base64 alphabet), GETs ``/svg/<encoded>`` and
+``/pdf/<encoded>`` from the server, and writes the two artifacts next to the
+source. The SVG feeds the HTML/GitHub view; the PDF feeds LaTeX (xelatex embeds
+the ``.pdf`` directly, avoiding the SVG-in-LaTeX rasterisation problem). One
+source, two formats, generated together — so the two can never drift.
 
 The server is the ``plantuml-server`` docker container from
 ``D:\\Projekte\\mcp-server\\docker\\plantuml.yml`` (``ports: "18080:8080"``), so
 the default URL is ``http://localhost:18080`` (override with ``AGORA_PLANTUML_URL``).
 If it is unreachable the script exits LOUDLY rather than silently leaving stale
-SVGs — a diagram that quietly failed to regenerate reads as "up to date" when it
-is not.
+artifacts — a diagram that quietly failed to regenerate reads as "up to date"
+when it is not.
+
+**Deterministic PDFs.** PlantUML stamps every PDF with a per-second
+``/CreationDate`` and a random ``/ID``, so two renders of the *same* source
+differ byte-for-byte — which would make the artifacts churn in git on every run
+and defeat any staleness screen. :func:`_normalize_pdf` overwrites both fields
+with fixed same-length values (same length ⇒ the PDF xref byte-offsets stay
+valid), and the write path skips a file whose bytes are already current. The
+result: re-running on unchanged sources is a genuine no-op — no new bytes, no
+mtime churn.
 """
 
 from __future__ import annotations
 
 import base64
 import os
+import re
 import string
 import urllib.error
 import urllib.request
 import zlib
 from pathlib import Path
+
+#: Formats rendered for every source. SVG for HTML/GitHub, PDF for LaTeX.
+FORMATS = ("svg", "pdf")
 
 #: PlantUML server base URL. Port 18080 per mcp-server/docker/plantuml.yml.
 #: Env-only by DESIGN: this script is standalone (stdlib only, no project
@@ -68,14 +84,43 @@ def server_reachable(url: str = PLANTUML_URL, timeout: float = 5.0) -> bool:
         return False
 
 
-def render(puml: Path, *, timeout: float = 30.0) -> Path:
-    """Render one ``.puml`` file to a sibling ``.svg`` and return the SVG path."""
+# The only two non-deterministic fields PlantUML writes into a PDF. Both are
+# replaced with fixed values of the SAME length, so every byte offset recorded in
+# the PDF's xref table stays valid after substitution (see module docstring).
+_PDF_DATE_RE = re.compile(rb"(/CreationDate \(D:)\d{14}(Z\))")
+_PDF_ID_RE = re.compile(rb"(/ID \[)<[0-9A-Fa-f]{32}> <[0-9A-Fa-f]{32}>(\])")
+_PDF_FIXED_ID = b"<00000000000000000000000000000000> <00000000000000000000000000000000>"
+
+
+def _normalize_pdf(data: bytes) -> bytes:
+    """Zero out the PDF's ``/CreationDate`` and ``/ID`` so the same source always
+    renders to the same bytes. Idempotent; a no-op on already-normalised input and
+    on any bytes that happen to lack the fields."""
+    data = _PDF_DATE_RE.sub(rb"\g<1>00000000000000\g<2>", data)
+    data = _PDF_ID_RE.sub(rb"\g<1>" + _PDF_FIXED_ID + rb"\g<2>", data)
+    return data
+
+
+def render_format(puml: Path, fmt: str, *, timeout: float = 30.0) -> Path:
+    """Render one ``.puml`` to a sibling ``.<fmt>`` via the server's ``/<fmt>/``
+    endpoint and return the output path. PDFs are normalised for determinism. The
+    write is skipped when the file is already byte-current, so an unchanged source
+    neither rewrites bytes nor bumps the mtime."""
     token = plantuml_encode(puml.read_text(encoding="utf-8"))
-    with urllib.request.urlopen(f"{PLANTUML_URL}/svg/{token}", timeout=timeout) as resp:
-        svg_bytes = resp.read()
-    out = puml.with_suffix(".svg")
-    out.write_bytes(svg_bytes)
+    with urllib.request.urlopen(f"{PLANTUML_URL}/{fmt}/{token}", timeout=timeout) as resp:
+        data = resp.read()
+    if fmt == "pdf":
+        data = _normalize_pdf(data)
+    out = puml.with_suffix(f".{fmt}")
+    if not (out.exists() and out.read_bytes() == data):
+        out.write_bytes(data)
     return out
+
+
+def render(puml: Path, *, timeout: float = 30.0) -> Path:
+    """Render one ``.puml`` file to a sibling ``.svg`` and return the SVG path.
+    Back-compat wrapper over :func:`render_format`."""
+    return render_format(puml, "svg", timeout=timeout)
 
 
 def main() -> int:
@@ -89,8 +134,9 @@ def main() -> int:
     if not sources:
         raise SystemExit(f"[render_diagrams] no *.puml sources under {ARCH_DIR}")
     for puml in sources:
-        out = render(puml)
-        print(f"rendered {puml.name} -> {out.name} ({out.stat().st_size:,} bytes)")
+        outs = [render_format(puml, fmt) for fmt in FORMATS]
+        rendered = ", ".join(f"{o.name} ({o.stat().st_size:,} B)" for o in outs)
+        print(f"rendered {puml.name} -> {rendered}")
     return 0
 
 
