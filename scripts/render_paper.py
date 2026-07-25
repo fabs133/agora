@@ -38,6 +38,10 @@ Figures are committed as both ``.svg`` (HTML) and ``.pdf`` (LaTeX);
 the vector ``.pdf`` while the HTML build keeps the inline SVG. Sections are
 hand-numbered in the source, so NO ``--number-sections``.
 
+Citations: ``--citeproc`` resolves the ``[@key]`` references against
+``references.bib`` (verified entries only) with the numeric ``numeric.csl``
+style, in both the .tex and HTML builds.
+
 Watch-mode caveat: mtime polling can miss changes on a network/OneDrive-backed
 path. The repo path here is local (``D:\\Projekte\\agora``), so this is fine;
 noted for anyone who relocates the checkout.
@@ -68,6 +72,12 @@ LUA_FILTER = "svg-to-pdf.lua"
 #: body. pandoc reads it via ``--metadata-file``.
 METADATA_FILE = "metadata.yaml"
 
+#: Bibliography (verified citations only) + a numeric CSL. citeproc resolves the
+#: ``[@key]`` citations against the .bib; the numeric style keeps in-text markers
+#: clean where arXiv preprints carry no author. See ``references.bib``.
+BIB_FILE = "references.bib"
+CSL_FILE = "numeric.csl"
+
 SERVE_HOST = "localhost"
 SERVE_PORT = 8090
 
@@ -78,7 +88,13 @@ _BUILD_TIMEOUT = 300.0
 
 #: Files whose changes should trigger a watch rebuild.
 def _watch_paths() -> list[Path]:
-    paths = [ARC_DIR / "arc.md", ARC_DIR / "metadata.yaml", ARC_DIR / "references.bib"]
+    paths = [
+        ARC_DIR / "arc.md",
+        ARC_DIR / METADATA_FILE,
+        ARC_DIR / BIB_FILE,
+        ARC_DIR / CSL_FILE,
+        ARC_DIR / LUA_FILTER,
+    ]
     paths += sorted((REPO_ROOT / "docs" / "architecture").glob("*"))
     return paths
 
@@ -110,6 +126,7 @@ def _tex_args() -> list[str]:
         f"--metadata-file={METADATA_FILE}",
         "--standalone", "--toc",
         f"--lua-filter={LUA_FILTER}",
+        "--citeproc", f"--bibliography={BIB_FILE}", f"--csl={CSL_FILE}",
     ]
 
 
@@ -130,6 +147,7 @@ def _html_args() -> list[str]:
         "arc.md", "-o", "build/arc.html",
         f"--metadata-file={METADATA_FILE}",
         "--standalone", "--embed-resources",
+        "--citeproc", f"--bibliography={BIB_FILE}", f"--csl={CSL_FILE}",
     ]
 
 

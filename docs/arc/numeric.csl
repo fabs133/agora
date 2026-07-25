@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Minimal numeric citation style for the arc paper. Chosen over the citeproc
+  default (Chicago author-date) because most entries are arXiv preprints without
+  a documented author list, which author-date renders as "(Title Year)" — the
+  title then appears twice, since the prose already names each paper. Numeric
+  markers ([1], [2] …) stay clean regardless of missing authors and suit a
+  bibliography that is, in essence, a verified list of identifiers.
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>Agora Numeric</title>
+    <id>https://github.com/fabs133/agora/numeric</id>
+    <updated>2026-07-25T00:00:00+00:00</updated>
+  </info>
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter=",">
+      <text variable="citation-number"/>
+    </layout>
+  </citation>
+  <bibliography second-field-align="flush">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout>
+      <text variable="citation-number" prefix="[" suffix="] "/>
+      <group delimiter=". " suffix=".">
+        <names variable="author">
+          <name and="text" delimiter=", " initialize-with=". "/>
+        </names>
+        <text variable="title" font-style="italic"/>
+        <group delimiter=", ">
+          <text variable="container-title"/>
+          <date variable="issued">
+            <date-part name="year"/>
+          </date>
+        </group>
+        <text variable="URL"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>

@@ -1,0 +1,83 @@
+% references.bib — built from the VERIFIED citations in Appendix B of
+% docs/theory/verification-and-decomposition.md ("Citation status"). Only the
+% entries that appendix marks **Verified** or **New** appear here; the three
+% [UNVERIFIED] items (SPARK 2601.20209; the Rubrics-as-Rewards / RaR family;
+% Context folding) and the not-re-verified shortcut-learning attributions are
+% deliberately excluded — a paper whose thesis is verifiable claims must not
+% carry unverified references. tests/scripts/test_render_paper.py checks this
+% file and Appendix B agree in both directions.
+%
+% These are arXiv preprints; where the source documents no author list or full
+% title, the entry carries the identifier and short name the appendix verified
+% rather than a fabricated one. The arXiv id is the stable key.
+
+@misc{verification_horizon,
+  title        = {The Verification Horizon: No Silver Bullet for Coding Agent Rewards},
+  author       = {{Qwen Team}},
+  year         = {2026},
+  eprint       = {2606.26300},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2606.26300},
+  note         = {Every verifier is a proxy for intent; optimisation widens the proxy--intent gap}
+}
+
+@misc{verification_gap,
+  title        = {Benchmark Test-Time Scaling of General LLM Agents},
+  year         = {2026},
+  eprint       = {2602.18998},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2602.18998},
+  note         = {Under parallel scaling, pass@K rises while self-choice accuracy lags; an external verifier (GPT-5) underperforms the models' own self-judgment}
+}
+
+@inproceedings{self_verification_cliff,
+  title        = {Self-verification cliff},
+  booktitle    = {International Conference on Machine Learning (ICML)},
+  year         = {2026},
+  note         = {The gap between generating and selecting a correct answer widens with generation ability; the effective-verifier condition -- an external verifier helps only when at least as capable as the generator}
+}
+
+@misc{vagen,
+  title        = {Agentic Interactive Verification (VAGEN)},
+  year         = {2026},
+  eprint       = {2602.00575},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2602.00575},
+  note         = {A verifier agent that actively probes the environment for evidence of completion. Distinct from the unrelated arXiv 2510.16907, which also carries the name VAGEN}
+}
+
+@misc{progrm,
+  title        = {ProgRM},
+  year         = {2025},
+  eprint       = {2505.18121},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2505.18121},
+  note         = {Process reward model; discovers key steps automatically via LCS-based self-annotation over trajectories}
+}
+
+@misc{rubricbench,
+  title        = {RubricBench},
+  year         = {2026},
+  eprint       = {2603.01562},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2603.01562},
+  note         = {ACL 2026. Isolates a persistent ``Rubric Gap'' of self-generated against human-annotated rubrics that is immune to test-time scaling}
+}
+
+@misc{support_vector_rubrics,
+  title        = {Support Vector Rubrics},
+  year         = {2026},
+  eprint       = {2606.08077},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2606.08077},
+  note         = {Narrows the Rubric Gap from 24.1 points to 0.3 by distilling human preference pairs into a reusable rubric bank}
+}
+
+@misc{ultrahorizon,
+  title        = {UltraHorizon},
+  year         = {2025},
+  eprint       = {2509.21766},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2509.21766},
+  note         = {``Simple scaling fails''; long-horizon agents underperform humans, with failures attributed to in-context locking and capability gaps}
+}

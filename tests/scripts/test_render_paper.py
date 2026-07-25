@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -122,6 +123,82 @@ def test_arc_front_matter_was_relocated_out_of_the_body() -> None:
 
 def test_lua_filter_exists() -> None:
     assert (rp.ARC_DIR / rp.LUA_FILTER).exists(), "svg-to-pdf.lua is missing"
+
+
+def test_bibliography_and_csl_wired_into_both_builds() -> None:
+    for args in (rp._tex_args(), rp._html_args()):
+        assert "--citeproc" in args
+        assert f"--bibliography={rp.BIB_FILE}" in args
+        assert f"--csl={rp.CSL_FILE}" in args
+
+
+_ARXIV = re.compile(r"\b(\d{4}\.\d{5})\b")
+
+
+def _appendix_b_rows() -> list[tuple[str, str]]:
+    """Parse the 'Appendix B: Citation status' table from the theory doc into
+    (citation, status) rows — the mechanically-checked citation registry."""
+    theory = (
+        rp.REPO_ROOT / "docs" / "theory" / "verification-and-decomposition.md"
+    ).read_text(encoding="utf-8")
+    after = theory.split("## Appendix B: Citation status", 1)[1]
+    rows: list[tuple[str, str]] = []
+    for raw in after.splitlines():
+        line = raw.strip()
+        if not line.startswith("|"):
+            if rows:
+                break  # table ended
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != 2:
+            continue
+        cit, status = cells
+        if cit == "Citation" or set(cit) <= set("-"):  # header / separator
+            continue
+        rows.append((cit, status))
+    return rows
+
+
+def _bib_entries() -> list[tuple[str, str | None]]:
+    """(key, arXiv-id-or-None) for every entry in references.bib."""
+    text = (rp.ARC_DIR / rp.BIB_FILE).read_text(encoding="utf-8")
+    body = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("%"))
+    entries: list[tuple[str, str | None]] = []
+    for m in re.finditer(r"@\w+\{([^,]+),(.*?)\n\}", body, re.S):
+        key, fields = m.group(1).strip(), m.group(2)
+        ep = _ARXIV.search(fields)
+        entries.append((key, ep.group(1) if ep else None))
+    return entries
+
+
+def test_bib_and_appendix_b_agree_both_directions() -> None:
+    """Stage 5 acceptance: references.bib and Appendix B are the same verified
+    set, in both directions — every bib entry is a verified appendix row and
+    every verified appendix row is a bib entry. This makes the citation-status
+    table a mechanically checked artifact, and keeps the [UNVERIFIED] items out."""
+    rows = _appendix_b_rows()
+    verified = [(c, s) for c, s in rows if s.startswith(("**Verified", "**New"))]
+    excluded = [(c, s) for c, s in rows if (c, s) not in verified]
+
+    # the appendix really does carry the UNVERIFIED SPARK id we must keep out
+    assert any("2601.20209" in c for c, _ in excluded)
+
+    verified_ids = {i for c, _ in verified for i in _ARXIV.findall(c)}
+    entries = _bib_entries()
+    bib_ids = {ep for _, ep in entries if ep}
+
+    # both directions on the arXiv-keyed entries
+    assert bib_ids == verified_ids, f"symmetric difference: {bib_ids ^ verified_ids}"
+    # the UNVERIFIED SPARK id never entered the bib
+    assert "2601.20209" not in bib_ids
+    # counts agree — the one entry without an arXiv id on each side is the ICML cliff
+    assert len(entries) == len(verified) == 8
+    assert sum(1 for _, ep in entries if ep is None) == 1
+    assert sum(1 for c, _ in verified if not _ARXIV.findall(c)) == 1
+    assert any(ep is None and "self_verification_cliff" in k for k, ep in entries)
+    assert any(
+        not _ARXIV.findall(c) and "self-verification cliff" in c.lower() for c, _ in verified
+    )
 
 
 @pytest.mark.slow

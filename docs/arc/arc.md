@@ -414,27 +414,27 @@ seats it has evidence for — with the casting file citing the rows.
 
 **Where this sits.** The findings above have independent counterparts,
 and naming them is part of not fooling yourself. The finished-vs-landed
-failure mode is characterised in *The Verification Horizon* (arXiv
-2606.26300), which argues that every verifier is only a proxy for
+failure mode is characterised in *The Verification Horizon* [@verification_horizon],
+which argues that every verifier is only a proxy for
 intent and that optimisation widens the proxy–intent gap. The S6 result
-is this program's local instance of a measured verification gap (arXiv
-2602.18998): pass@K rises while self-selection lags, and substituting an
+is this program's local instance of a measured verification gap
+[@verification_gap]: pass@K rises while self-selection lags, and substituting an
 external verifier does not rescue it — in that study GPT-5 underperformed
 the models' own self-judgment. Sharper still, the self-verification cliff
-(ICML 2026) finds the gap *widens* with generation ability, and that an
+[@self_verification_cliff] finds the gap *widens* with generation ability, and that an
 external verifier helps only when it is at least as capable as the
 generator, while a weaker one makes selection worse than self-selection.
 That is a published prediction of this program's own verifier result:
 the instruct seat sits below the implementer in capability, and its
 artifact-protocol fidelity degraded accordingly — the effective-verifier
 condition, measured here before it was known to have a name. Read-back
-has a field name, agentic interactive verification (arXiv 2602.00575);
-landmarks are process reward models, with ProgRM (arXiv 2505.18121)
+has a field name, agentic interactive verification [@vagen];
+landmarks are process reward models, with ProgRM [@progrm]
 deriving intermediate milestones automatically. And the decomposition
-bottleneck is measured too: RubricBench (arXiv 2603.01562) reports a
+bottleneck is measured too: RubricBench [@rubricbench] reports a
 persistent gap between self-generated and human-authored criteria that
-is immune to test-time scaling, while the method that closes it (arXiv
-2606.08077) does so by distilling human preference pairs into a reusable
+is immune to test-time scaling, while the method that closes it
+[@support_vector_rubrics] does so by distilling human preference pairs into a reusable
 bank — the anchor stays human, merely amortised. Which is the FACT/PROSE
 split (§2, §7) arriving from the other direction: mechanise what can be
 derived, keep the human where judgment is load-bearing.
@@ -502,3 +502,8 @@ forensic/autopsy tooling, handoff verification via the F20 records in
 `PROJECT_STATE.md` (tags `echobot-v1`, `echobot-v2`). The suite
 (`pytest`, ~1470 tests at time of writing) is green at every commit
 cited.
+
+## References
+
+::: {#refs}
+:::
