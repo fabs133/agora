@@ -39,15 +39,48 @@ def test_docker_cmd_mounts_repo_posix_and_sets_workdir() -> None:
     assert rp.IMAGE in cmd
 
 
-def test_pdf_args_use_xelatex_lua_filter_and_no_section_numbering() -> None:
-    args = rp._pdf_args()
-    assert "--pdf-engine=xelatex" in args
+def test_tex_args_stop_at_latex_so_we_own_the_engine() -> None:
+    """Stage 4 ruling: pandoc renders to .tex, NOT straight to PDF — otherwise it
+    compiles in a temp dir and discards the log the glyph gate reads."""
+    args = rp._tex_args()
+    assert args[args.index("-o") + 1] == "build/arc.tex"
     assert "--standalone" in args and "--toc" in args
     assert f"--lua-filter={rp.LUA_FILTER}" in args
     assert f"--metadata-file={rp.METADATA_FILE}" in args
     # sections are hand-numbered in the source — auto-numbering would double them
     assert "--number-sections" not in args
-    assert args[args.index("-o") + 1] == "build/arc.pdf"
+    # the engine is ours now, not pandoc's internal run
+    assert not any(a.startswith("--pdf-engine") for a in args)
+
+
+def test_xelatex_args_are_nonstop_and_keep_outputs_in_build() -> None:
+    args = rp._xelatex_args()
+    assert "-interaction=nonstopmode" in args
+    assert "-output-directory=build" in args  # arc.pdf/arc.log/arc.aux land here
+    assert args[-1] == "build/arc.tex"
+
+
+def test_docker_cmd_entrypoint_override() -> None:
+    """Default entrypoint is the image's (pandoc); xelatex passes override it."""
+    assert "--entrypoint" not in rp._docker_cmd(["arc.md"])
+    xe = rp._docker_cmd(rp._xelatex_args(), entrypoint="xelatex")
+    assert xe[xe.index("--entrypoint") + 1] == "xelatex"
+
+
+def test_glyph_gate_parser_reports_missing_lines_deduped() -> None:
+    """The gate's log parser (pure, no Docker) picks out Missing character lines
+    verbatim and deduplicates repeats of the same glyph."""
+    log = (
+        "This is XeTeX\n"
+        "Missing character: There is no ✓ (U+2713) in font DejaVu Serif/OT:...\n"
+        "Overfull \\hbox ...\n"
+        "Missing character: There is no ✓ (U+2713) in font DejaVu Serif/OT:...\n"
+        "Output written on arc.pdf\n"
+    )
+    missing = rp._parse_missing(log)
+    assert len(missing) == 1  # deduped
+    assert "U+2713" in missing[0] and "DejaVu Serif" in missing[0]
+    assert rp._parse_missing("a clean log with no warnings\n") == []
 
 
 def test_html_args_are_self_contained_and_carry_no_pdf_only_flags() -> None:
@@ -105,7 +138,10 @@ def test_live_build_produces_pdf_and_self_contained_html() -> None:
 
     pdf = rp.BUILD_DIR / "arc.pdf"
     html = rp.BUILD_DIR / "arc.html"
+    log = rp.BUILD_DIR / "arc.log"
     assert pdf.exists() and html.exists()
+    # engine is ours: the xelatex log is retained in build/ for the glyph gate
+    assert log.exists(), "build/arc.log was not retained (engine ownership regressed)"
 
     pdf_bytes = pdf.read_bytes()
     assert pdf_bytes[:5] == b"%PDF-", "PDF output is not a PDF"
@@ -115,3 +151,20 @@ def test_live_build_produces_pdf_and_self_contained_html() -> None:
     # relative path to ../architecture survives into the served file.
     assert "data:image" in html_text, "figures were not embedded into the HTML"
     assert "../architecture/" not in html_text, "HTML still references external figure paths"
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(
+    os.getenv("AGORA_E2E") != "1",
+    reason="AGORA_E2E=1 gates the live glyph gate (needs Docker + the image)",
+)
+def test_glyph_gate_green_on_the_real_build() -> None:
+    """Stage 4 acceptance: the committed document's real xelatex log carries zero
+    Missing character lines — every glyph it uses is set in the font it is
+    typeset in. (The RED direction is red-teamed manually per the phase-0 rule;
+    the parser is unit-tested in test_glyph_gate_parser_reports_missing_lines.)"""
+    if not rp.docker_available():
+        pytest.skip("Docker daemon unreachable")
+    rp.build(verbose=False)
+    missing = rp.glyph_gate()
+    assert missing == [], "xelatex could not set some glyphs:\n" + "\n".join(missing)

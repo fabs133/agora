@@ -18,13 +18,25 @@ Three modes:
 * ``--serve``    — serve ``docs/arc/build/`` at ``http://localhost:8090``.
                    Combinable with ``--watch`` (server in a daemon thread, watch
                    loop in the foreground).
+* ``--check-glyphs`` — build, then exit non-zero if xelatex reported any
+                   ``Missing character`` (the Stage 4 glyph gate).
 
-PDF path: pandoc → LaTeX → xelatex. xelatex is required (the document uses
-``‴ § × → ↔ — ′`` etc.; pdflatex cannot set them). Figures are committed as both
-``.svg`` (HTML) and ``.pdf`` (LaTeX); ``svg-to-pdf.lua`` swaps the extension for
-the PDF build only, so xelatex embeds the vector ``.pdf`` while the HTML build
-keeps the inline SVG. Sections are hand-numbered in the source, so NO
-``--number-sections``.
+PDF path — two steps WE own, not pandoc's internal engine (Stage 4 ruling):
+pandoc renders ``arc.md`` to ``build/arc.tex``, then ``xelatex`` compiles it
+twice (the TOC needs the second pass). pandoc's own ``--pdf-engine`` run happens
+in a temp dir and discards the log on success; owning the engine keeps
+``build/arc.log`` so the glyph gate can read it. xelatex is required (the
+document uses ``‴ § × → ↔ — ′`` etc.; pdflatex cannot set them).
+
+Glyph gate: a missing glyph is a xelatex WARNING (``Missing character: There is
+no <glyph> in font <font>``) that still exits 0 — a silent blank box in the PDF.
+:func:`glyph_gate` parses the real build's log for those lines; every build
+surfaces them as a warning, and ``--check-glyphs`` makes them fatal.
+
+Figures are committed as both ``.svg`` (HTML) and ``.pdf`` (LaTeX);
+``svg-to-pdf.lua`` swaps the extension for the PDF build only, so xelatex embeds
+the vector ``.pdf`` while the HTML build keeps the inline SVG. Sections are
+hand-numbered in the source, so NO ``--number-sections``.
 
 Watch-mode caveat: mtime polling can miss changes on a network/OneDrive-backed
 path. The repo path here is local (``D:\\Projekte\\agora``), so this is fine;
@@ -78,24 +90,38 @@ def _volume() -> str:
     return REPO_ROOT.as_posix()
 
 
-def _docker_cmd(pandoc_args: list[str]) -> list[str]:
-    """A full ``docker run`` argv that invokes pandoc (the image entrypoint) with
-    the repo mounted at ``/data`` and the working dir at ``docs/arc``."""
+def _docker_cmd(args: list[str], *, entrypoint: str | None = None) -> list[str]:
+    """A full ``docker run`` argv with the repo mounted at ``/data`` and the
+    working dir at ``docs/arc``. Default entrypoint is the image's (pandoc); pass
+    ``entrypoint="xelatex"`` to drive the engine ourselves (Stage 4)."""
+    cmd = ["docker", "run", "--rm"]
+    if entrypoint is not None:
+        cmd += ["--entrypoint", entrypoint]
+    cmd += ["-v", f"{_volume()}:/data", "-w", "/data/docs/arc", IMAGE, *args]
+    return cmd
+
+
+def _tex_args() -> list[str]:
+    """pandoc: arc.md -> build/arc.tex. We own the engine step (Stage 4 ruling):
+    pandoc must NOT compile internally, because it does so in a temp dir and
+    discards the xelatex log the glyph gate reads. So this stops at LaTeX."""
     return [
-        "docker", "run", "--rm",
-        "-v", f"{_volume()}:/data",
-        "-w", "/data/docs/arc",
-        IMAGE,
-        *pandoc_args,
+        "arc.md", "-o", "build/arc.tex",
+        f"--metadata-file={METADATA_FILE}",
+        "--standalone", "--toc",
+        f"--lua-filter={LUA_FILTER}",
     ]
 
 
-def _pdf_args() -> list[str]:
+def _xelatex_args() -> list[str]:
+    """One xelatex pass over build/arc.tex. Run from docs/arc (the cwd) so the
+    figures' ``../architecture/*.pdf`` paths resolve, with ``-output-directory``
+    keeping arc.pdf/arc.log/arc.aux in build/. Run twice — the TOC needs the
+    second pass to see the page numbers the first pass recorded."""
     return [
-        "arc.md", "-o", "build/arc.pdf",
-        f"--metadata-file={METADATA_FILE}",
-        "--pdf-engine=xelatex", "--standalone", "--toc",
-        f"--lua-filter={LUA_FILTER}",
+        "-interaction=nonstopmode",
+        "-output-directory=build",
+        "build/arc.tex",
     ]
 
 
@@ -113,10 +139,11 @@ class BuildError(RuntimeError):
     reading this script."""
 
 
-def _run_docker(pandoc_args: list[str], label: str) -> None:
-    """Run one build. Raises :class:`BuildError` (never silently no-ops) with the
-    exact command line and captured output on any failure or timeout."""
-    cmd = _docker_cmd(pandoc_args)
+def _run_docker(args: list[str], label: str, *, entrypoint: str | None = None) -> None:
+    """Run one containerised step. Raises :class:`BuildError` (never silently
+    no-ops) with the exact command line and captured output on any failure or
+    timeout."""
+    cmd = _docker_cmd(args, entrypoint=entrypoint)
     printable = " ".join(cmd)
     try:
         proc = subprocess.run(
@@ -184,9 +211,16 @@ def _preflight() -> None:
 
 def build(*, verbose: bool = True) -> None:
     """Build both artifacts into ``docs/arc/build/``. Raises :class:`BuildError`
-    on failure (the caller decides whether that is fatal)."""
+    on failure (the caller decides whether that is fatal).
+
+    The PDF is two steps we own (Stage 4 ruling): pandoc renders arc.md to
+    build/arc.tex, then xelatex compiles it TWICE (TOC), leaving build/arc.log
+    for the glyph gate. After building, any ``Missing character`` the typesetter
+    reported is surfaced as a loud warning — the silent-blank-box catch."""
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    _run_docker(_pdf_args(), "PDF")
+    _run_docker(_tex_args(), "pandoc->tex")
+    _run_docker(_xelatex_args(), "xelatex pass 1", entrypoint="xelatex")
+    _run_docker(_xelatex_args(), "xelatex pass 2", entrypoint="xelatex")
     _run_docker(_html_args(), "HTML")
     if verbose:
         pdf, html = BUILD_DIR / "arc.pdf", BUILD_DIR / "arc.html"
@@ -195,6 +229,43 @@ def build(*, verbose: bool = True) -> None:
             f"({pdf.stat().st_size:,} B) and {html.relative_to(REPO_ROOT)} "
             f"({html.stat().st_size:,} B)"
         )
+    missing = glyph_gate()
+    if missing:
+        print(
+            f"[render_paper] WARNING: xelatex could not set "
+            f"{len(missing)} glyph(s) - they render as blank boxes:",
+            file=sys.stderr,
+        )
+        for line in missing:
+            print(f"  {line}", file=sys.stderr)
+
+
+def _parse_missing(log_text: str) -> list[str]:
+    """Return the deduped ``Missing character`` lines from an xelatex log,
+    verbatim — each already names the glyph and the font, so diagnosis is free.
+    Pure and stdlib-only, so the gate's parser is unit-testable without Docker."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for line in log_text.splitlines():
+        if "Missing character" in line:
+            stripped = line.strip()
+            if stripped not in seen:
+                seen.add(stripped)
+                out.append(stripped)
+    return out
+
+
+def glyph_gate() -> list[str]:
+    """The Stage 4 gate: interrogate the REAL build's xelatex log
+    (``build/arc.log``) for glyphs the font could not set. Empty list = every
+    glyph in the actual document was typeset; a non-empty list is exactly the
+    silent-blank-box failure this gate exists to catch. Assumes a prior build."""
+    log = BUILD_DIR / "arc.log"
+    if not log.exists():
+        raise BuildError(
+            f"no xelatex log at {log.relative_to(REPO_ROOT)} - run a PDF build first"
+        )
+    return _parse_missing(log.read_text(encoding="utf-8", errors="replace"))
 
 
 def _signature() -> dict[str, float]:
@@ -240,6 +311,10 @@ def main(argv: list[str] | None = None) -> int:
         "--serve", action="store_true",
         help=f"serve build/ at http://{SERVE_HOST}:{SERVE_PORT}",
     )
+    parser.add_argument(
+        "--check-glyphs", action="store_true",
+        help="build, then FAIL if xelatex reported any Missing character (Stage 4 gate)",
+    )
     args = parser.parse_args(argv)
 
     _preflight()
@@ -252,6 +327,16 @@ def main(argv: list[str] | None = None) -> int:
         if not args.watch:
             raise SystemExit(f"[render_paper] {exc}") from None
         print(f"[render_paper] initial build FAILED:\n{exc}", file=sys.stderr)
+
+    if args.check_glyphs:
+        missing = glyph_gate()
+        if missing:
+            raise SystemExit(
+                "[render_paper] glyph gate RED - xelatex could not set "
+                f"{len(missing)} glyph(s):\n" + "\n".join(f"  {m}" for m in missing)
+            )
+        print("[render_paper] glyph gate GREEN - every glyph in the build was set")
+        return 0
 
     if args.serve:
         httpd = serve()
