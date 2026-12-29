@@ -16,7 +16,7 @@ abstract: >-
   Small, locally-hosted language models are widely believed to be unreliable
   tool users. This report documents a program that began as a wager against
   that belief — trade time for hardware, and outsource judgment into the
-  framework (§0) —, then spent seven probe versions discovering that most of
+  framework (§0) — then spent seven probe versions discovering that most of
   the unreliability lived in the measurement apparatus, the serving stack, and
   the task channel — and ended with a 9.6 GB model carrying a complete software
   lifecycle: greenfield build, machine-consumable handoff, brownfield extension

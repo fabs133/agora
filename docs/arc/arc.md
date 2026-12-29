@@ -45,6 +45,7 @@ observe, fix, test began in earnest. What follows is that cycle,
 industrialized: the same loop the early era ran on intuition, rebuilt
 with pre-registration, provenance, and gates — so that this time,
 every failure would leave evidence about *whose* failure it was.
+
 ## 1. The instrument stack
 
 Every result in this report rests on the same small set of practices,
@@ -143,6 +144,7 @@ code the load-time lint uses (F1/F2 — lint and runtime cannot drift).
 The handoff extractor is the same philosophy applied to documentation:
 facts are derived mechanically because derivable facts, when generated,
 hallucinate.
+
 ## 3. Axis 1: measuring tool-call fidelity without lying to yourself
 
 The program began with a conventional question — which of six local
@@ -255,7 +257,7 @@ one shot. Built incrementally with per-task smoke gates, the same model
 reached 6/8 on first pass and 7/8 after a single named-oracle repair
 (run 2.0). The boundary is real; the operation is optional.
 
-**F18‴ — reflective-document emission.** Asked for an eight-section
+**F18‴ — reflective-document emission.** (The primes record successive retractions of the same finding: F18 assumed a model floor, F18′ blamed the output envelope, F18″ the reasoning-versus-action emission gap; F18‴ is the reading that survived.) Asked for an eight-section
 project handoff in one task, the model drafted the complete, gate-
 passing document *inside its reasoning* and terminated without emitting
 the call (`done_reason: stop`, verified by direct diagnostic; a
@@ -396,6 +398,7 @@ transfers as stated; the numbers must be re-earned per stack, and the
 marginal cost of re-earning them is one battery run. That is the
 outlook: not "it will scale", but "the cost of knowing whether it
 scales has been made small".
+
 ## 11. Limitations, and the program this one designed
 
 The implementer evidence covers one model family on one probe's tool

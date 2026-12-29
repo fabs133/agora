@@ -4,7 +4,7 @@
 Run it: ``python scripts/check_hardening_invariants.py`` (no deps, stdlib only).
 Non-zero exit on any violation. CI runs this; run it yourself before a PR.
 
-These three rules are what "one config source, injected sinks" MEANS in
+Rules (a)-(c) are what "one config source, injected sinks" MEANS in
 practice. They were established by hand-auditing 58 env reads and 27 localhost
 literals across 15 files, and nothing but a gate keeps them true: the survey
 that found them was a one-off, and the next `os.getenv` is one convenient
@@ -154,12 +154,76 @@ def check_settings_imports(files: list[Path]) -> list[str]:
     return bad
 
 
+# ---------------------------------------------------------------- (d)+(e) prose
+
+#: Publication sources only. Historical session logs and findings quote raw
+#: tool output verbatim and would fire constantly; a gate scoped narrowly and
+#: trusted beats one scoped broadly and ignored.
+PROSE_SOURCES = (
+    "docs/arc/arc.md",
+    "docs/arc/metadata.yaml",
+    "docs/theory/verification-and-decomposition.md",
+)
+
+#: Punctuation seams left by mechanical string edits into prose: an em dash
+#: closing a clause whose original comma survived, a doubled separator, a
+#: space before a full stop. Each edit is individually correct; the join is not.
+_SEAMS = (
+    (r"\u2014\s*,", "em dash followed by comma"),
+    (r"\u2014\s*\.", "em dash followed by period"),
+    (r"\u2014\s*;", "em dash followed by semicolon"),
+    (r"\u2014\s*\u2014", "doubled em dash"),
+    (r",,", "doubled comma"),
+    (r"[a-z] +,", "space before comma"),
+    (r"[a-z] +\.", "space before period"),
+    (r" \)", "space before closing paren"),
+    (r"\( ", "space after opening paren"),
+)
+
+
+def check_heading_structure() -> list[str]:
+    """A heading glued to the previous line parses as body text, not a heading.
+
+    The build stays green and the document is silently wrong. Three headings
+    shipped this way before a human reading the rendered PDF caught them --
+    every automated gate had passed.
+    """
+    out: list[str] = []
+    for rel in PROSE_SOURCES:
+        path = REPO / rel
+        if not path.exists() or path.suffix != ".md":
+            continue
+        lines = path.read_text(encoding="utf-8").split("\n")
+        for i, line in enumerate(lines[1:], start=1):
+            if re.match(r"^#{1,6} ", line) and lines[i - 1].strip():
+                out.append(f"{rel}:{i + 1}: heading not preceded by a blank line -> {line[:56]}")
+    return out
+
+
+def check_prose_seams() -> list[str]:
+    """Catch the mechanical subset of edit damage in publication prose."""
+    out: list[str] = []
+    for rel in PROSE_SOURCES:
+        path = REPO / rel
+        if not path.exists():
+            continue
+        for i, line in enumerate(path.read_text(encoding="utf-8").split("\n"), start=1):
+            for pattern, label in _SEAMS:
+                match = re.search(pattern, line)
+                if match:
+                    start = max(0, match.start() - 30)
+                    out.append(f"{rel}:{i}: {label} -> ...{line.strip()[start:][:64]}...")
+    return out
+
+
 def main() -> int:
     files = _py_files()
     checks = (
         ("(a) env read in one place", check_env_reads(files)),
         ("(b) no hardcoded localhost", check_localhost_literals(files)),
         ("(c) Settings only at a composition root", check_settings_imports(files)),
+        ("(d) markdown headings are headings", check_heading_structure()),
+        ("(e) no punctuation seams in prose", check_prose_seams()),
     )
     failed = 0
     for name, violations in checks:
