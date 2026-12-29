@@ -16,8 +16,8 @@ dependencies = [
     "GitPython>=3.1",
     "typer>=0.12",
     "pydantic-settings>=2.2",
-    "mcp>=1.0",
-    "trafilatura>=1.12",
+    "mcp>=1.0,<2",
+    "trafilatura>=1.12,<2.3",
 ]
 
 [project.scripts]
