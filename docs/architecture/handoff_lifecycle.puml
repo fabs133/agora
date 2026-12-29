@@ -39,7 +39,7 @@ partition "Brownfield entry (run 3)" {
   end note
   :Old test suite rides along\nas free regression gate;
 }
-:Re-extract + reuse-staleness screen:\nevery REUSED prose section is re-asked\niff the delta touches its subject (**F24**);
+:Re-extract + reuse-staleness screen:\nevery REUSED prose section is re-asked\nexactly when the delta touches its subject (**F24**);
 :PROJECT_STATE.md vN+1 -> fact-check -> tag;
 stop
 @enduml

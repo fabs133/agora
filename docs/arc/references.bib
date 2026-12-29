@@ -1,0 +1,137 @@
+% Verified citation metadata — ALL 8 ENTRIES COMPLETE.
+% Every entry checked against a primary record (arXiv abstract pages,
+% ACL Anthology, ICML virtual site) on 2026-07-25.
+% This file supersedes the partial references.bib produced in Stage 5.
+%
+% THREE SECONDARY-SOURCE ERRORS were caught during this pass and are
+% recorded here because they are the reason the pass was run at all:
+%   1. A search snippet listed 12 authors for wang2026verification,
+%      omitting Mingze Li. The arXiv record has 13.
+%   2. The SVR paper's own bibliography lists RubricBench as
+%      "Qiyuan Zhang, Junyi Zhou, ..."; the ACL record has Junyi Zhou
+%      first. A published paper's reference section had the order wrong.
+%   3. arc.md cites the self-verification cliff as "(ICML 2026)".
+%      It is a WORKSHOP POSTER (3rd AI for Math Workshop), not a main
+%      conference paper, and has a single author. See note in the entry.
+%
+% NOT INCLUDED, deliberately: SPARK, Rubrics-as-Rewards/RaR, Rubric-ARM,
+% OpenRubrics, RRD, Context-Folding. Several of these appear real (they
+% are cited in sun2026support's bibliography with arXiv ids), but they
+% were never verified against primary records in this pass and the
+% theory document flags them [UNVERIFIED]. They do not enter the paper.
+
+@misc{wang2026verification,
+  title        = {The Verification Horizon: No Silver Bullet for Coding Agent Rewards},
+  author       = {Binghai Wang and Chenlong Zhang and Dayiheng Liu and Jiajun Zhang
+                  and Jiawei Chen and Mingze Li and Mouxiang Chen and Rongyao Fang
+                  and Siyuan Zhang and Xuwu Wang and Yuheng Jing and Zeyao Ma
+                  and Zeyu Cui},
+  year         = {2026},
+  eprint       = {2606.26300},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  doi          = {10.48550/arXiv.2606.26300},
+  note         = {Qwen Team, Alibaba. Submitted 24 June 2026; v2 29 June 2026.
+                  Authors listed alphabetically by first name --- do not reorder}
+}
+
+@misc{li2026benchmark,
+  title        = {Benchmark Test-Time Scaling of General LLM Agents},
+  author       = {Xiaochuan Li and Ryan Ming and Pranav Setlur and Abhijay Paladugu
+                  and Andy Tang and Hao Kang and Shuai Shao and Rong Jin
+                  and Chenyan Xiong},
+  year         = {2026},
+  eprint       = {2602.18998},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  doi          = {10.48550/arXiv.2602.18998},
+  note         = {Carnegie Mellon University. Submitted 22 February 2026.
+                  Introduces General AgentBench; source of the context-ceiling
+                  and verification-gap findings}
+}
+
+@misc{jain2026cliff,
+  title        = {The Self-Verification Cliff: Generation Outpaces Self-Selection
+                  in Frontier LLMs, and It Widens With Capability},
+  author       = {Arihant Jain},
+  year         = {2026},
+  howpublished = {Poster, 3rd AI for Math Workshop: Toward Self-Evolving Scientific
+                  Agents, ICML 2026},
+  month        = jul,
+  url          = {https://openreview.net/forum?id=QJTSAvHFQn},
+  note         = {WORKSHOP POSTER, not a main-conference paper --- cite the venue
+                  precisely. Single author. Source of the effective-verifier
+                  condition (+3.5 pts stronger verifier, -2.3 pts weaker)}
+}
+
+@misc{cui2026agentic,
+  title        = {Agentic Reward Modeling: Verifying GUI Agent via Online Proactive Interaction},
+  author       = {Chaoqun Cui and Jing Huang and Shijing Wang and Liming Zheng
+                  and Qingchao Kong and Zhixiong Zeng},
+  year         = {2026},
+  eprint       = {2602.00575},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.RO},
+  doi          = {10.48550/arXiv.2602.00575},
+  note         = {Introduces VAGEN and the term "Agentic Interactive Verification".
+                  Distinct from arXiv:2510.16907, also named VAGEN}
+}
+
+@misc{zhang2025progrm,
+  title        = {ProgRM: Build Better GUI Agents with Progress Rewards},
+  author       = {Danyang Zhang and Situo Zhang and Ziyue Yang and Zichen Zhu
+                  and Zihan Zhao and Ruisheng Cao and Lu Chen and Kai Yu},
+  year         = {2025},
+  eprint       = {2505.18121},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  note         = {X-LANCE Lab, Shanghai Jiao Tong University. Submitted 23 May 2025.
+                  LCS-based self-annotation discovers key steps in trajectories}
+}
+
+@inproceedings{zhou-etal-2026-rubricbench,
+  title     = {{R}ubric{B}ench: Aligning Model-Generated Rubrics with Human Standards},
+  author    = {Zhou, Junyi and Zhang, Qiyuan and Wang, Yufei and Lyu, Fuyuan
+               and Ming, Yidong and Xu, Can and Sun, Qingfeng and Zheng, Kai
+               and Kang, Peng and Liu, Xue and Ma, Chen},
+  editor    = {Liakata, Maria and Moreira, Viviane P. and Zhang, Jiajun and Jurgens, David},
+  booktitle = {Proceedings of the 64th Annual Meeting of the {A}ssociation for
+               {C}omputational {L}inguistics (Volume 1: Long Papers)},
+  month     = jul,
+  year      = {2026},
+  address   = {San Diego, California, United States},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/2026.acl-long.1439/},
+  doi       = {10.18653/v1/2026.acl-long.1439},
+  pages     = {31179--31200},
+  isbn      = {979-8-89176-390-6},
+  note      = {Also arXiv:2603.01562. Canonical venue record used}
+}
+
+@misc{sun2026support,
+  title        = {Support Vector Rubrics: Closing the Gap Between Self-Generated
+                  and Human Rubrics},
+  author       = {Mengyuan Sun and Yu Li and Zhuohao Yu and Shikun Zhang and Wei Ye},
+  year         = {2026},
+  eprint       = {2606.08077},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  note         = {Peking University and USTC. Submitted 6 June 2026.
+                  Narrows the RubricBench gap from 24.1 to 0.3 points}
+}
+
+@misc{luo2025ultrahorizon,
+  title        = {UltraHorizon: Benchmarking Agent Capabilities in Ultra Long-Horizon Scenarios},
+  author       = {Haotian Luo and Huaisong Zhang and Xuelin Zhang and Haoyu Wang
+                  and Zeyu Qin and Wenjie Lu and Guozheng Ma and Haiying He
+                  and Yingsha Xie and Qiyang Zhou and Zixuan Hu and Hongze Mi
+                  and Yibo Wang and Naiqiang Tan and Hong Chen and Yi R. Fung
+                  and Chun Yuan and Li Shen},
+  year         = {2025},
+  eprint       = {2509.21766},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  doi          = {10.48550/arXiv.2509.21766},
+  note         = {Submitted 26 September 2025 --- NOT 2026. Source of
+                  "simple scaling fails" and the in-context-locking failure mode}
+}

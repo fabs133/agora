@@ -258,3 +258,42 @@ overturns); the ASCII-not-cp1252 output test (cp1252 would have passed
 the very character that broke); the interpreter-selection note's
 immediate payoff (3.11.9 caught at step 1 instead of a bare pip
 failure at step 3).
+
+---
+
+## Release-pass closure rulings (owner, 2026-07-15)
+
+**Exchange licensing — dual-license, executed before v0.2.0 opens
+contributions:** Apache-2.0 remains for tooling (workflows, validator
+glue, schemas); CC0 for the data directories (contributions/, index/)
+via LICENSE-DATA; split stated in README; CONTRIBUTING makes CC0
+dedication an explicit condition of submission. The contributor-grant
+clause must predate the first external contribution — window closed
+now, deliberately.
+
+**README perishable counters — replace with provenance, don't
+refresh:** suite count -> the CI badge (live); run counters -> pointer
+to arc Appendix B (the runs ledger); any prose number that remains
+gets a date. F24/F26 applied to READMEs: pointers and badges, not
+counters that rot.
+
+**Ratified:** the two kept historical "3060" clauses (truth outranks a
+clean grep); the self-contradiction retirement in (1) as
+consequence-not-scope; the tamper-tested invariants job; the
+CI-clean-venv fix proven bidirectionally; the bench debt recorded as
+75 measured violations with the keep-main's-side rebase warning.
+
+**Project status: ONLINE.** Steps (1)-(8) clean; v0.1.0 immutable at
+4a68809; front door certified by the instrument that broke it.
+Remaining: owner tail (About/topics, Zenodo deposit of arc v0.93,
+crash-report filing after path/prompt scrub, announcement) + the two
+micro-items above + bench rebase as the v0.2.0 opener.
+
+**Micro-pass closure (owner, 2026-07-15):** dual-license landed
+(5e0b710, CI indifference proven); perishables replaced with
+badge/pointers (326444a). Ratified in-scope: the false
+REVIEW_TIMEOUT table row fix (both halves wrong, same defect class);
+the anchor NON-fix (checker was wrong, links right — instrument
+verified before verdict). Engineering side of the release: COMPLETE.
+All CI green. Remaining is owner-hand + v0.2.0 (bench rebase first,
+against the invariants gates).

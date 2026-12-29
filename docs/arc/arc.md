@@ -1,33 +1,6 @@
-# Measuring Without Fooling Yourself
-
-## From tool-call probes to a self-documenting software lifecycle on local models
-
-*Draft v0.93 — 2026-07-06 (architecture, axioms, outlook + figures integrated). Fabio-Eric Rempel (ORCID 0009-0008-8447-6159).
-Companion record: this repository. All claims cite committed artifacts;
-readers who trust nothing can re-run the verification records and read
-the pre-registrations in commit order.*
+*Companion record: this repository. All claims cite committed artifacts; readers who trust nothing can re-run the verification records and read the pre-registrations in commit order.*
 
 ---
-
-## Abstract
-
-Small, locally-hosted language models are widely believed to be
-unreliable tool users. This report documents a program that began as a wager against that belief — trade time for hardware, and outsource judgment into the framework (§0) —, then spent seven probe versions discovering that
-most of the unreliability lived in the measurement apparatus, the
-serving stack, and the task channel — and ended with a 9.6 GB model
-carrying a complete software lifecycle: greenfield build, machine-
-consumable handoff, brownfield extension navigated through its own
-handoff document, and re-handoff. Of twenty-five numbered findings in
-the integration program (plus the axis-1 and reliability findings that
-preceded them), all but two were defects of the framework, the
-specification, or the process. The two that remained were genuine,
-narrow model boundaries — and both were dismantled by task design
-rather than by larger models. The contribution is not the bot the
-program built; it is the method that made every failure attributable:
-pre-registration before execution, phase gates with re-runnable
-records, provenance as the only source of truth, and a standing rule
-set that decides — before results exist — what may be retried, what
-counts as falsified, and what may never be waived.
 
 ## 0. Origins: the question before the instrument
 
@@ -72,6 +45,7 @@ observe, fix, test began in earnest. What follows is that cycle,
 industrialized: the same loop the early era ran on intuition, rebuilt
 with pre-registration, provenance, and gates — so that this time,
 every failure would leave evidence about *whose* failure it was.
+
 ## 1. The instrument stack
 
 Every result in this report rests on the same small set of practices,
@@ -101,6 +75,15 @@ output). A completed project's handoff document embeds its gate
 checks verbatim in re-runnable form; the brownfield program's phase-0
 re-executes them — and was trusted only after a deliberately staled
 file was observed to turn it red (run 3, red-team protocol).
+
+**Two propositions, never one.** "The run completed" and "the action
+landed" are different claims, and any system that conflates them
+reports success on a failure. The distinction is not pedantry: an
+aborted run announces itself, while a completed-but-wrong run is
+silent and looks healthy. Every gate in this program exists to hold
+those two apart — which is also why F17 reaches past its own fix: an
+artifact that swallowed its own errors made a run *look* finished
+while starving the check that would have caught it.
 
 **Standing rules.** One repair per gate; a second red on the same gate
 stops the run. Waivers are forbidden in unattended execution. A trial
@@ -161,6 +144,7 @@ code the load-time lint uses (F1/F2 — lint and runtime cannot drift).
 The handoff extractor is the same philosophy applied to documentation:
 facts are derived mechanically because derivable facts, when generated,
 hallucinate.
+
 ## 3. Axis 1: measuring tool-call fidelity without lying to yourself
 
 The program began with a conventional question — which of six local
@@ -218,6 +202,12 @@ differ, and the differences are the doctrine.
 | S6 completion review | wrong-byte completion | falsified: reflection without an oracle cannot fix an error the model does not perceive |
 | S7 reasoning-salvage | reasoning-only turns | scoped negative: a turn the model considers finished cannot be reopened by reminder |
 
+The S6 row deserves its mechanism stated, because it reads like a
+disappointing outcome and is in fact a structural limit: reflection is
+not a checking mechanism, it is another generation with the same blind
+spots. Without an external oracle it is circular — the self-assessment
+inherits exactly the failure modes that produced the error.
+
 The S2 verdict carries an erratum worth reading in full (v3.2 findings):
 the mechanism was first declared useless, and an accidental two-variable
 campaign later revealed it had been quietly earning one task cell's passes outright (coder-14b's small_chain, 3/3, nudge-dependent). The general lesson survived both verdicts: **the
@@ -267,7 +257,7 @@ one shot. Built incrementally with per-task smoke gates, the same model
 reached 6/8 on first pass and 7/8 after a single named-oracle repair
 (run 2.0). The boundary is real; the operation is optional.
 
-**F18‴ — reflective-document emission.** Asked for an eight-section
+**F18‴ — reflective-document emission.** (The primes record successive retractions of the same finding: F18 assumed a model floor, F18′ blamed the output envelope, F18″ the reasoning-versus-action emission gap; F18‴ is the reading that survived.) Asked for an eight-section
 project handoff in one task, the model drafted the complete, gate-
 passing document *inside its reasoning* and terminated without emitting
 the call (`done_reason: stop`, verified by direct diagnostic; a
@@ -332,6 +322,15 @@ itself.
 The framework is one implementation. What transfers is a small set of
 principles, each earned at least once in the record; a different stack
 adopting them should expect different numbers and the same shape.
+
+One structural note before the list: the first two axioms are not
+preferences. If a model is only capable where it can map the problem
+onto known structure, or test candidates against an external signal,
+then it *follows* that you seat it only there and supply everything
+else deterministically. "Shrink the surface" is a consequence of how
+the mechanism works, not a stylistic caution — and the mechanism
+knows no abstention: there is no hole labelled "I don't know", so
+where the channel underdetermines the answer, one is emitted anyway.
 
 1. **Shrink the task until the model fits it.** One task, minimal
    context, one or two tools, explicit completion. Capability is partly
@@ -399,6 +398,7 @@ transfers as stated; the numbers must be re-earned per stack, and the
 marginal cost of re-earning them is one battery run. That is the
 outlook: not "it will scale", but "the cost of knowing whether it
 scales has been made small".
+
 ## 11. Limitations, and the program this one designed
 
 The implementer evidence covers one model family on one probe's tool
@@ -414,6 +414,39 @@ tasks, output-envelope scaling (F18′/F19), and per-(model × tool-
 surface) capability keys. The intended end state is mundane and, for
 that reason, valuable: pull a model, run the battery, and cast it into
 seats it has evidence for — with the casting file citing the rows.
+
+**Where this sits.** The findings above have independent counterparts,
+and naming them is part of not fooling yourself. The finished-vs-landed
+failure mode is characterised in *The Verification Horizon* [@wang2026verification],
+which argues that every verifier is only a proxy for
+intent and that optimisation widens the proxy–intent gap. The S6 result
+is this program's local instance of a measured verification gap
+[@li2026benchmark]: pass@K rises while self-selection lags, and substituting an
+external verifier does not rescue it — in that study GPT-5 underperformed
+the models' own self-judgment. Sharper still, the self-verification cliff
+— reported in a poster at the 3rd AI for Math Workshop at ICML 2026
+[@jain2026cliff] — finds the gap *widens* with generation ability, and that an
+external verifier helps only when it is at least as capable as the
+generator, while a weaker one makes selection worse than self-selection.
+That is a published prediction of this program's own verifier result:
+the instruct seat sits below the implementer in capability, and its
+artifact-protocol fidelity degraded accordingly — the effective-verifier
+condition, measured here before it was known to have a name. Read-back
+has a field name, agentic interactive verification [@cui2026agentic];
+landmarks are process reward models, with ProgRM [@zhang2025progrm]
+deriving intermediate milestones automatically. And the decomposition
+bottleneck is measured too: RubricBench [@zhou-etal-2026-rubricbench] reports a
+persistent gap between self-generated and human-authored criteria that
+is immune to test-time scaling, while the method that closes it
+[@sun2026support] does so by distilling human preference pairs into a reusable
+bank — the anchor stays human, merely amortised. Which is the FACT/PROSE
+split (§2, §7) arriving from the other direction: mechanise what can be
+derived, keep the human where judgment is load-bearing.
+
+The theoretical reading of these results — the signal hierarchy,
+the determinism partition, the search-versus-verification asymmetry —
+is developed separately in `docs/theory/verification-and-decomposition.md`,
+which cites this report as its evidence base.
 
 ---
 
@@ -473,3 +506,8 @@ forensic/autopsy tooling, handoff verification via the F20 records in
 `PROJECT_STATE.md` (tags `echobot-v1`, `echobot-v2`). The suite
 (`pytest`, ~1470 tests at time of writing) is green at every commit
 cited.
+
+## References
+
+::: {#refs}
+:::
