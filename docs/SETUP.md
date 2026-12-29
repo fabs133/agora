@@ -84,7 +84,7 @@ tester) and **qwen2.5:7b-instruct** (verifier).
 git clone <repo-url> agora && cd agora
 python -m venv .venv                 # see the interpreter note above if this isn't >=3.12
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -e ".[dev,analysis]"
 ```
 
 ## 2. Configure — one file, one source of truth
