@@ -24,11 +24,11 @@ note right
   (**F8**), and the authority clause
   states the tests/spec are right
 end note
-:--rerun-task <task> --oracle <phase>\n(cross-phase allowed: fix lives in\nanother phase's artifact);
+:~--rerun-task <task> ~--oracle <phase>\n(cross-phase allowed: fix lives in\nanother phase's artifact);
 :Task executes; its OWN gate must be\nable to red on its own defect (**F10**)\n— a locally-green task no-ops under\na foreign oracle;
 :reevaluate_phase_gate — mechanical,\nfull gate re-evaluated (**F23**),\nrecord marked mechanical: true;
 if (gate green?) then (yes)
-  :continue (--next);
+  :continue (~--next);
   stop
 else (no)
   if (conditions defect verified?\n(framework bug / channel\nstarvation / spec defect)) then (yes)

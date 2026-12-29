@@ -38,8 +38,17 @@ import urllib.request
 import zlib
 from pathlib import Path
 
-#: Formats rendered for every source. SVG for HTML/GitHub, PDF for LaTeX.
-FORMATS = ("svg", "pdf")
+#: Formats rendered for every source. SVG for HTML/GitHub, PDF for LaTeX
+#: (xelatex embeds it directly), PNG for anything that cannot take vector --
+#: slides, posts, issue threads. One source, three formats, generated
+#: together, so none of them can drift from the others.
+FORMATS = ("svg", "pdf", "png")
+
+#: Linear scale factor for the PNG pass. PlantUML renders raster at its
+#: natural size (~96 dpi), which is thin for print; 3x is print-usable at
+#: 300 dpi and sharp on any display. ``skinparam dpi`` is ignored by the
+#: server's PNG endpoint -- ``scale`` is the mechanism that works.
+PNG_SCALE = 3
 
 #: PlantUML server base URL. Port 18080 per mcp-server/docker/plantuml.yml.
 #: Env-only by DESIGN: this script is standalone (stdlib only, no project
@@ -106,7 +115,18 @@ def render_format(puml: Path, fmt: str, *, timeout: float = 30.0) -> Path:
     endpoint and return the output path. PDFs are normalised for determinism. The
     write is skipped when the file is already byte-current, so an unchanged source
     neither rewrites bytes nor bumps the mtime."""
-    token = plantuml_encode(puml.read_text(encoding="utf-8"))
+    source = puml.read_text(encoding="utf-8")
+    if fmt == "png":
+        # Raster only: PlantUML renders PNG at its natural size, which is
+        # fine on screen and too thin for print. Injected here rather than
+        # written into the .puml so SVG and PDF stay byte-identical -- the
+        # sources remain the single truth and only the raster pass is scaled.
+        # Insert after the FIRST LINE, not after the "@startuml" token: the
+        # sources use "@startuml <name>", so token-replacement would produce
+        # "scale N <name>" and the server answers 400.
+        head, sep, rest = source.partition("\n")
+        source = f"{head}{sep}scale {PNG_SCALE}\n{rest}"
+    token = plantuml_encode(source)
     with urllib.request.urlopen(f"{PLANTUML_URL}/{fmt}/{token}", timeout=timeout) as resp:
         data = resp.read()
     if fmt == "pdf":
