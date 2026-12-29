@@ -11,7 +11,7 @@
 ## Test plan
 
 - [ ] `pytest --cov=agora --cov-fail-under=80 -q` passes locally
-- [ ] `ruff check .` and `ruff format --check .` pass
+- [ ] `ruff check .` passes
 - [ ] If a new gate landed: a regression test that fails without it
 - [ ] If `docs/lessons-learned.md` round table grew: the new row cites the run that drove the change
 

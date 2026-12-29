@@ -122,7 +122,7 @@ Prerequisites: Python ≥3.12 and Ollama (the local backend). Docker is optional
 git clone <repo-url> agora && cd agora
 python -m venv .venv
 source .venv/bin/activate            # POSIX  (Windows: .venv\Scripts\activate)
-pip install -e ".[dev]"
+pip install -e ".[dev,analysis]"
 
 # 2. Configure — one source of truth
 cp .env.example .env                 # the Ollama endpoint default is already right
@@ -353,8 +353,6 @@ Deferred deliberately, not bugs:
 - **Checkpoint + resume.** Matrix timeline is authoritative for project
   state; `agora resume <room_id>` scaffolding exists but is not
   end-to-end tested.
-- **No CI.** Local `pytest` is the gate; GitHub Actions setup is on the
-  roadmap.
 - **Cost values in the run archive are estimates**, not log-recorded.
   Each entry's `cost.source` field is `recorded | estimated | unknown`.
   Upgrading to recorded values needs the LiteLLM cost-tracker output to

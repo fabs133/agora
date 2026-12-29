@@ -10,7 +10,7 @@ These came out of 18 rounds of empirical hardening and apply to every change:
 
 2. **The framework is at the asymptote for 7B.** Diminishing returns on more 7B-specific scaffolding. Before proposing a fix, ask: "would this same capability just work at 14B?" If yes, it's a model issue, not a framework issue, and the right venue is the model, not Agora.
 
-3. **Don't regress the test count or coverage gate.** Currently 1095 tests at 80%+ coverage. A refactor that drops below either is a refactor that destroyed evidence.
+3. **Don't regress the test count or coverage gate.** CI enforces 80% coverage on every PR; its latest run on `main` shows the current test count. A refactor that drops below either is a refactor that destroyed evidence.
 
 4. **Touch one logical change.** Bundling a bug fix with surrounding cleanup makes review noisy and bisect impossible. Keep cleanup PRs separate from feature PRs.
 
@@ -21,14 +21,13 @@ git clone https://github.com/fabs133/agora && cd agora
 python -m venv .venv
 source .venv/bin/activate            # POSIX
 # .venv\Scripts\activate             # Windows
-pip install -e ".[dev,litellm,llm,docs]"
+pip install -e ".[dev,analysis,docs]"
 ```
 
 Verify:
 
 ```bash
 ruff check .
-ruff format --check .
 pytest --cov=agora --cov-fail-under=80 --timeout=90 -q
 ```
 
